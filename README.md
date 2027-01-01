@@ -7,7 +7,7 @@ Cek laptop langsung di browser: keyboard, layar, speaker, mic, dan kamera. Grati
 **Buka: https://pasartela.github.io/recheck/**
 
 - Semua tes berjalan di browser. Suara dan gambar tidak dikirim ke mana pun.
-- Kesehatan baterai, SSD, dan spesifikasi lengkap dwonload versi portablenya disini [Recheck 1.0 untuk Windows 10/11](Recheck-1.0.zip).
+- Kesehatan baterai, SSD, dan spesifikasi lengkap download versi portablenya disini [Recheck 1.0 untuk Windows 10/11](Recheck-1.0.zip).
 
 ## Tampilan
 
