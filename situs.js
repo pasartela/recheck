@@ -43,7 +43,7 @@ load = (name, force) => specs = !force && specs || (async () => {
 const battery = () => navigator.getBattery?.().catch(() => null) ?? Promise.resolve(null);
 const charge = b => b.charging ? (b.level === 1 ? 'Charger terpasang' : 'Sedang mengisi') : 'Memakai baterai';
 
-const offer = text => `<div class="offer"><div><h2>${text}</h2><p class="mut">Recheck 1.0 untuk Windows 10 dan 11 membaca kesehatan baterai, suhu dan kesehatan SSD, serta spesifikasi lengkap.</p></div><a class="btn line" href="Recheck-1.0.zip" download>Unduh Recheck 1.0</a></div>`;
+const offer = text => `<div class="offer"><div><h2>${text}</h2><p class="mut">Recheck 1.0 untuk Windows 10 dan 11 membaca kesehatan baterai, suhu dan kesehatan SSD, serta spesifikasi lengkap.</p></div><a class="btn green" href="Recheck-1.0.zip" download>${icons.unduh}Unduh Recheck 1.0</a></div>`;
 
 pages.spek = async force => {
   page('Spesifikasi', 'Sebatas yang dibagikan browser.', '<div id="out"><div class="load"><span>Membaca perangkat.</span></div></div>');

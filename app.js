@@ -11,6 +11,10 @@ const day = s => new Date(s + 'T00:00').toLocaleDateString('id-ID', { day: 'nume
 
 const fig = (title, value, unit, cls, note) => `<div class="fig"><small>${title}</small><div class="big">${value}<i>${unit}</i></div><span class="badge ${cls}">${esc(note)}</span></div>`;
 
+// ikon tombol
+const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const icons = { stop: icon('M6 6h12v12H6z'), play: icon('M7 4.500v15l12.500-7.500z'), rec: icon('M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14z'), unduh: icon('M10.500 3h3v8.500H17l-5 5.500-5-5.500h3.500zM5 19h14v2.500H5z') };
+
 // ---- data, hanya dibaca sekali ----
 const cache = {};
 function load(name, force) {
@@ -97,6 +101,7 @@ const mediaKeys = [
 // keyLayout menghasilkan posisi tombol dalam satuan lebar satu tombol.
 function keyLayout(os, full) {
   const keys = [], mac = os === 'mac';
+  if (mac) full = false; // layout Mac mengikuti MacBook, yang tidak punya numpad
   const row = (x, y, list) => list.forEach(k => {
     if (typeof k === 'number') { x += k; return; }
     const [code, label, w = 1, h = 1] = k;
@@ -109,7 +114,7 @@ function keyLayout(os, full) {
   const Y = 1.15, B = Y + 4, N = 15.25, P = 16.5; // baris angka, baris bawah, kolom navigasi, kolom numpad
   const n = (win, m) => mac ? m : win;
 
-  row(0, Y, [['Backquote', '`'], ...[...'1234567890'].map(c => ['Digit' + c, c]), ['Minus', '-'], ['Equal', '='], ['Backspace', n('Backspace', 'delete'), mac && full ? 1 : 2], ...(mac && full ? [['Delete', 'del']] : [])]);
+  row(0, Y, [['Backquote', '`'], ...[...'1234567890'].map(c => ['Digit' + c, c]), ['Minus', '-'], ['Equal', '='], ['Backspace', n('Backspace', 'delete'), 2]]);
   row(0, Y + 1, [['Tab', n('Tab', 'tab'), 1.5], ...abc('QWERTYUIOP'), ['BracketLeft', '['], ['BracketRight', ']'], ['Backslash', '\\', 1.5]]);
   row(0, Y + 2, [['CapsLock', n('Caps', 'caps lock'), 1.75], ...abc('ASDFGHJKL'), ['Semicolon', ';'], ['Quote', "'"], ['Enter', n('Enter', 'return'), 2.25]]);
   row(0, Y + 3, [['ShiftLeft', n('Shift', 'shift'), 2.25], ...abc('ZXCVBNM'), ['Comma', ','], ['Period', '.'], ['Slash', '/'], ['ShiftRight', n('Shift', 'shift'), 2.75]]);
@@ -123,12 +128,6 @@ function keyLayout(os, full) {
     col(N, Y, [['PageUp', 'PgUp'], ['PageDown', 'PgDn'], ['Insert', 'Ins'], ['Delete', 'Del']]);
     arrows(); width = 17.25;
     if (!full) row(11.9, B + 1, [['Home', 'Home'], ['End', 'End']]);
-  } else if (full) {
-    row(0, 0, [['Escape', 'esc'], ...f(1, 14)]);
-    row(N, 0, f(15, 15));
-    row(0, B, [['ControlLeft', 'control', 1.25], ['AltLeft', 'option', 1.25], ['MetaLeft', 'command', 1.5], ['Space', '', 7], ['MetaRight', 'command', 1.5], ['AltRight', 'option', 1.25], ['ControlRight', 'control', 1.25]]);
-    col(N, Y, [['PageUp', 'pg up'], ['PageDown', 'pg dn'], ['Home', 'home'], ['End', 'end']]);
-    arrows();
   } else { // MacBook
     row(0, 0, [['Escape', 'esc', 1.5], ...f(1, 12, 1.125)]);
     row(0, B, [['Fn', 'fn'], ['ControlLeft', 'control'], ['AltLeft', 'option'], ['MetaLeft', 'command', 1.25], ['Space', '', 5.5], ['MetaRight', 'command', 1.25], ['AltRight', 'option'], ['ArrowLeft', '←'], ['ArrowUp', '↑', 1, .5], ['ArrowRight', '→']]);
@@ -136,11 +135,11 @@ function keyLayout(os, full) {
   }
   if (full) {
     width = 20.5;
-    row(P, 0, mac ? f(16, 19) : [['ScrollLock', 'ScrLk'], ['Pause', 'Pause'], ['Home', 'Home'], ['End', 'End']]);
-    row(P, Y, mac ? [['NumLock', 'clear'], ['NumpadEqual', '='], ['NumpadDivide', '/'], ['NumpadMultiply', '*']] : [['NumLock', 'NumLk'], ['NumpadDivide', '/'], ['NumpadMultiply', '*'], ['NumpadSubtract', '-']]);
-    row(P, Y + 1, [...np('789'), mac ? ['NumpadSubtract', '-'] : ['NumpadAdd', '+', 1, 2]]);
-    row(P, Y + 2, [...np('456'), ...(mac ? [['NumpadAdd', '+']] : [])]);
-    row(P, Y + 3, [...np('123'), ['NumpadEnter', n('Enter', 'enter'), 1, 2]]);
+    row(P, 0, [['ScrollLock', 'ScrLk'], ['Pause', 'Pause'], ['Home', 'Home'], ['End', 'End']]);
+    row(P, Y, [['NumLock', 'NumLk'], ['NumpadDivide', '/'], ['NumpadMultiply', '*'], ['NumpadSubtract', '-']]);
+    row(P, Y + 1, [...np('789'), ['NumpadAdd', '+', 1, 2]]);
+    row(P, Y + 2, np('456'));
+    row(P, Y + 3, [...np('123'), ['NumpadEnter', 'Enter', 1, 2]]);
     row(P, B, [['Numpad0', '0', 2], ['NumpadDecimal', '.']]);
   }
   row(4.9, B + 1.15, [['Mouse0', 'Klik kiri', 1.9, .7], ['Mouse1', '', .4, .7], ['Mouse2', 'Klik kanan', 1.9, .7]]);
@@ -220,9 +219,8 @@ const pages = {
       `<div class="board"><div class="seg"><button data-os="win">Windows</button><button data-os="mac">Mac</button></div>
         <div id="hist" class="hist" aria-label="Riwayat tombol"></div>
         <div class="scroll"><div id="fit"><div id="media" class="media"></div><div id="kb" class="kb"></div></div></div></div>
-      <div class="info"><b id="st"></b><span class="legend"><i class="down"></i>Ditekan <i class="hit"></i>Berfungsi</span><label><input type="checkbox" id="np"> Ada numpad</label></div>
-      <small>Tes Fn: tahan Fn, lalu tekan tombol volume. Tombol Win dan pintasan seperti Ctrl+W tetap dijalankan oleh browser.</small>
-      <div class="btns"><button class="btn" id="rs">Ulangi</button></div>`);
+      <div class="info"><b id="st"></b><span class="legend"><i class="down"></i>Ditekan <i class="hit"></i>Berfungsi</span><span class="opts"><button class="btn" id="rs">Reset</button><label id="npl"><input type="checkbox" id="np"> Ada numpad</label></span></div>
+      <small>Tes Fn: tahan Fn, lalu tekan tombol volume. Tombol Win dan pintasan seperti Ctrl+W tetap dijalankan oleh browser.</small>`);
     main.classList.add('typing');
     const hit = new Set(), down = new Set();
     let names = {}, most = 0;
@@ -235,7 +233,7 @@ const pages = {
     const cell = (code, body, style, title) => `<span class="k${body.length > 1 && !body.startsWith('<') ? ' word' : ''}${code === 'Fn' ? ' fn' : ''}" ${code === 'Fn' ? '' : `data-k="${code}"`} ${title ? `title="${title}"` : ''} style="${style}">${body}</span>`;
     const draw = () => {
       main.querySelectorAll('[data-os]').forEach(b => b.classList.toggle('sel', b.dataset.os === kbPref.os));
-      $('#np').checked = kbPref.full;
+      $('#np').checked = kbPref.full; $('#npl').hidden = kbPref.os === 'mac';
       const l = keyLayout(kbPref.os, kbPref.full), pc = (v, of) => (v / of * 100).toFixed(3) + '%';
       names = { Space: 'Spasi', Mouse1: 'Klik tengah' };
       mediaKeys.flat().forEach(([c, t]) => names[c] = t);
@@ -311,7 +309,7 @@ const pages = {
       go.disabled = false;
       if (shown || !go.isConnected) return;
       // Cadangan kalau jendela Windows tidak bisa dibuka: layar penuh milik browser.
-      const shades = ['#f00', '#0f0', '#00f', '#fff', '#000', '#808080', 'linear-gradient(90deg,#000,#fff)'];
+      const shades = ['#fff', '#000', '#f00', '#0f0', '#00f', '#808080', 'linear-gradient(90deg,#000,#fff)'];
       const d = document.createElement('div');
       let i = 0;
       d.className = 'fs'; d.style.background = shades[0];
@@ -336,8 +334,8 @@ const pages = {
   speaker() {
     const sides = attr => `<button class="btn" ${attr} data-p="-1">Kiri</button><button class="btn" ${attr} data-p="1">Kanan</button><button class="btn" ${attr} data-p="0">Keduanya</button>`;
     page('Speaker', 'Mulai dari volume Windows yang pelan. Dengarkan apakah suara pecah atau hanya keluar di satu sisi.',
-      `<div class="split"><div><h2>Musik</h2><div class="btns">${sides('data-music')}<button class="btn line stop">Stop</button></div></div>
-      <div><h2>Nada</h2><div class="btns">${sides('')}<button class="btn" data-p="0" data-sweep="1">Bas ke treble</button><button class="btn line stop">Stop</button></div></div></div>
+      `<div class="split"><div><h2>Musik</h2><div class="btns">${sides('data-music')}<button class="btn red stop">${icons.stop}Stop</button></div></div>
+      <div><h2>Nada</h2><div class="btns">${sides('')}<button class="btn" data-p="0" data-sweep="1">Bas ke treble</button><button class="btn red stop">${icons.stop}Stop</button></div></div></div>
       <p id="msg" class="bad"></p>`);
     const ac = new AudioContext(), song = new Audio(MUSIK), songPan = ac.createStereoPanner();
     song.loop = true;
@@ -370,7 +368,7 @@ const pages = {
   },
 
   mic() {
-    page('Mikrofon', 'Bicaralah, bar harus bergerak. Lalu rekam dan putar hasilnya. Rekaman hilang saat halaman ditutup.', '<div id="dev"></div><div class="level" id="view"><i id="lv"></i></div><p id="msg"></p><div id="again"></div><div id="rec" hidden><div class="btns"><button class="btn y" id="go">Rekam</button><button class="btn" id="pause"></button><button class="btn" id="stop">Stop</button><button class="btn" id="play">Putar rekaman</button></div><p class="mut" id="pos"></p></div>');
+    page('Mikrofon', 'Bicaralah, bar harus bergerak. Lalu rekam dan putar hasilnya. Rekaman hilang saat halaman ditutup.', '<div id="dev"></div><div class="level" id="view"><i id="lv"></i></div><p id="msg"></p><div id="again"></div><div id="rec" hidden><div class="btns"><button class="btn y" id="go">' + icons.rec + 'Rekam</button><button class="btn red" id="stop">' + icons.stop + 'Stop</button></div><div class="btns"><button class="btn" id="play">' + icons.play + 'Putar rekaman</button></div><p class="mut" id="pos"></p></div>');
     media('audio', {}, s => {
       const ac = new AudioContext(), an = ac.createAnalyser(), buf = new Float32Array(2048);
       ac.createMediaStreamSource(s).connect(an);
@@ -382,20 +380,19 @@ const pages = {
         $('#lv').style.width = Math.min(100, v * 500) + '%';
         if (v > .03 && !heard) { heard = true; $('#msg').textContent = 'Suara terdeteksi.'; }
       }, 50);
-      // state: '' (diam), 'rekam', atau 'putar'. Pause dan Stop berlaku untuk rekaman maupun pemutaran.
-      const go = $('#go'), pause = $('#pause'), stop = $('#stop'), play = $('#play'), player = new Audio(), max = 60;
+      // state: '' (diam), 'rekam', atau 'putar'. Stop berlaku untuk rekaman maupun pemutaran.
+      const go = $('#go'), stop = $('#stop'), play = $('#play'), player = new Audio(), max = 60;
       const clock = sec => Math.floor(sec / 60) + ':' + String(Math.floor(sec % 60)).padStart(2, '0');
-      let rec, url, state = '', held = false, ms = 0, last = 0, length = 0;
+      let rec, url, state = '', ms = 0, last = 0, length = 0;
       const paint = () => {
-        go.disabled = !!state; play.disabled = !!state || !url; pause.disabled = stop.disabled = !state;
-        pause.textContent = held ? 'Lanjutkan' : 'Pause';
-        $('#pos').textContent = state === 'rekam' ? `${held ? 'Rekaman dijeda' : 'Merekam'}, ${clock(ms / 1000)} dari ${clock(max)}`
-          : state === 'putar' ? `${held ? 'Pemutaran dijeda' : 'Memutar'}, ${clock(player.currentTime)} dari ${clock(length)}`
+        go.disabled = !!state; play.disabled = !!state || !url; stop.disabled = !state;
+        $('#pos').textContent = state === 'rekam' ? `Merekam, ${clock(ms / 1000)} dari ${clock(max)}`
+          : state === 'putar' ? `Memutar, ${clock(player.currentTime)} dari ${clock(length)}`
           : url ? `Rekaman siap diputar, ${clock(length)}` : `Belum ada rekaman. Maksimal ${max} detik.`;
       };
-      const set = (to, hold = false) => { state = to; held = hold; last = Date.now(); paint(); };
+      const set = to => { state = to; last = Date.now(); paint(); };
       const tick = setInterval(() => {
-        if (!state || held) return;
+        if (!state) return;
         const now = Date.now();
         if (state === 'rekam') { ms += now - last; if (ms >= max * 1000) rec.stop(); }
         last = now; paint();
@@ -408,14 +405,9 @@ const pages = {
       };
       play.onclick = () => { player.currentTime = 0; player.play(); set('putar'); };
       player.onended = () => set('');
-      pause.onclick = () => {
-        if (state === 'rekam') { if (held) rec.resume(); else { ms += Date.now() - last; rec.pause(); } }
-        else if (held) player.play(); else player.pause();
-        set(state, !held);
-      };
       stop.onclick = () => {
         if (state === 'putar') { player.pause(); return set(''); }
-        if (!held) ms += Date.now() - last;
+        ms += Date.now() - last;
         rec.stop();
       };
       paint(); $('#rec').hidden = false;
@@ -435,6 +427,85 @@ const pages = {
       v.srcObject = s;
       v.onloadedmetadata = () => $('#msg').textContent = `${v.videoWidth} x ${v.videoHeight}, ${Math.round(s.getVideoTracks()[0].getSettings().frameRate || 0)} FPS`;
     });
+  },
+
+  jaringan() {
+    page('Jaringan', 'Ukur ping, kecepatan unduh, dan unggah lewat server Cloudflare. Di internet cepat memakai kuota sampai sekitar 200 MB.',
+      '<div class="figs" id="net" aria-live="off"></div><p id="msg"></p><div class="btns"><button class="btn y" id="go">Mulai tes</button></div>');
+    const api = 'https://speed.cloudflare.com/__', leave = new AbortController(), go = $('#go');
+    clean.push(() => leave.abort());
+    const get = async (path, opt) => {
+      const r = await fetch(api + path, { cache: 'no-store', ...opt });
+      if (!r.ok) throw Error('HTTP ' + r.status);
+      return r;
+    };
+    // transfer menjalankan 4 jalur sampai 8 detik atau batas kuota, lalu mengembalikan Mbps. Detik pertama (pemanasan) tidak dihitung.
+    const transfer = async (stream, cap, live) => {
+      const c = new AbortController(), end = () => c.abort(), t0 = performance.now();
+      let total = 0, base = 0, from = t0, last = t0, err;
+      const add = n => {
+        total += n; last = performance.now();
+        if (!base && last - t0 > 1000) { base = total; from = last; }
+        if (total >= cap) end();
+      };
+      const mbps = () => base && last - from > 500 ? (total - base) * 8 / (last - from) / 1000 : last > t0 ? total * 8 / (last - t0) / 1000 : 0;
+      leave.signal.addEventListener('abort', end);
+      const limit = setTimeout(end, 8000), tick = setInterval(() => live(mbps()), 250);
+      await Promise.all([1, 2, 3, 4].map(() => stream(add, c.signal).catch(e => { if (!c.signal.aborted) err = e; })));
+      clearTimeout(limit); clearInterval(tick);
+      if (!total) throw err || Error('tidak ada data');
+      return mbps();
+    };
+    const download = async (add, signal) => {
+      while (!signal.aborted) {
+        const body = (await get('down?bytes=25000000', { signal })).body.getReader();
+        for (let x; !(x = await body.read()).done;) add(x.value.length);
+      }
+    };
+    const upload = async (add, signal) => {
+      const data = new Uint8Array(4e6);
+      for (let size = 1e5; !signal.aborted;) {
+        const t = performance.now();
+        await get('up', { method: 'POST', body: new Blob([data.subarray(0, size)]), signal });
+        add(size);
+        if (performance.now() - t < 400) size = Math.min(size * 2, data.length);
+      }
+    };
+    const ping = async () => {
+      const ms = [];
+      for (let i = 0; i < 11; i++) {
+        const t = performance.now();
+        await (await get('down?bytes=0', { signal: leave.signal })).arrayBuffer();
+        if (i) ms.push(performance.now() - t); // yang pertama termasuk membuka koneksi
+      }
+      const jitter = ms.slice(1).reduce((a, x, i) => a + Math.abs(x - ms[i]), 0) / (ms.length - 1);
+      return { ping: ms.sort((a, b) => a - b)[ms.length >> 1], jitter };
+    };
+    const rate = (v, good, fair) => v >= good ? ['ok', 'Cepat'] : v >= fair ? ['mut', 'Cukup'] : ['warn', 'Lambat'];
+    go.onclick = async () => {
+      const show = { p: ['-', 'mut', 'Mengukur'], d: ['-', 'mut', 'Menunggu'], u: ['-', 'mut', 'Menunggu'] }, mb = v => num(v, v < 10 ? 1 : 0);
+      const paint = () => { if (!leave.signal.aborted) $('#net').innerHTML = [['Ping', 'p', ' ms'], ['Unduh', 'd', ' Mbps'], ['Unggah', 'u', ' Mbps']].map(([t, k, unit]) => fig(t, show[k][0], unit, show[k][1], show[k][2])).join(''); };
+      const speed = async (k, stream, cap, good, fair) => {
+        show[k][2] = 'Mengukur'; paint();
+        const v = await transfer(stream, cap, x => { show[k][0] = mb(x); paint(); });
+        show[k] = [mb(v), ...rate(v, good, fair)]; paint();
+      };
+      go.disabled = true; $('#msg').className = ''; $('#msg').textContent = 'Sedang mengukur, sekitar 20 detik.'; paint();
+      try {
+        const { ping: p, jitter } = await ping();
+        show.p = [num(p), ...(p < 60 ? ['ok', 'Bagus'] : p < 120 ? ['mut', 'Cukup'] : ['warn', 'Tinggi'])];
+        await speed('d', download, 150e6, 25, 5);
+        await speed('u', upload, 50e6, 10, 2);
+        if (leave.signal.aborted) return;
+        $('#msg').textContent = `Selesai. Jitter ${num(jitter, 1)} ms, makin kecil makin stabil.`;
+      } catch {
+        if (leave.signal.aborted) return;
+        Object.values(show).forEach(x => { if (/^Me/.test(x[2])) { x[0] = '-'; x[2] = 'Gagal'; } }); paint();
+        $('#msg').className = 'bad';
+        $('#msg').textContent = navigator.onLine ? 'Server tes tidak bisa dihubungi. Cek internet atau coba lagi beberapa menit lagi.' : 'Laptop tidak terhubung ke internet. Sambungkan Wi-Fi atau kabel LAN dulu.';
+      }
+      go.disabled = false; go.textContent = 'Tes ulang';
+    };
   },
 
 };
